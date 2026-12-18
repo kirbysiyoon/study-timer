@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공부 타이머</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--text:#18202c;--muted:#5c677a;--accent:#2563eb;--border:#e2e8f0;--chip:#eef2ff}
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);padding:24px 16px 48px}
+    .container{max-width:680px;margin:auto;display:grid;gap:20px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+    h1{margin:0 0 6px;font-size:1.5rem}.subtitle{margin:0;color:var(--muted);font-size:.95rem}.section-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:8px}
+    .subjects,.presets,.controls{display:flex;flex-wrap:wrap;gap:8px}.subjects{margin-bottom:12px}.subject-btn,.preset-btn{border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer}
+    .subject-btn{padding:8px 14px;border-radius:999px;font-size:.9rem}.subject-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+    .custom-subject-row{display:flex;gap:8px;margin-bottom:20px} input{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.95rem;color:var(--text);background:#fff}
+    #customSubjectInput{flex:1}.time-setup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.time-field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}.time-field input{width:100%}
+    .presets{margin-bottom:24px}.preset-btn{background:var(--bg);padding:6px 12px;border-radius:8px;font-size:.85rem}
+    .display-box{text-align:center;padding:20px 12px;border-radius:14px;background:var(--bg);margin-bottom:20px}.current-subject{display:inline-block;background:var(--chip);color:#1e40af;padding:4px 12px;border-radius:999px;font-size:.85rem;font-weight:600;margin-bottom:8px}
+    .timer-text{font-size:3.4rem;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:4px 0 12px}.progress-track{height:8px;background:#dbe3ef;border-radius:999px;overflow:hidden;max-width:420px;margin:auto}.progress-fill{height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+    .controls{justify-content:center}.action-btn{border:0;border-radius:10px;padding:11px 18px;font-size:.95rem;font-weight:600;cursor:pointer}.btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:#e2e8f0;color:var(--text)}.btn-success{background:#059669;color:#fff}
+    .btn-danger-outline{background:transparent;color:#dc2626;border:1px solid #fecaca!important;padding:6px 10px;border-radius:8px;font-size:.8rem;cursor:pointer}.log-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}.log-header h2{margin:0;font-size:1.15rem}.total-badge{font-size:.9rem;font-weight:600;color:var(--accent)}
+    .log-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.log-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:.9rem}.log-meta{color:var(--muted);font-size:.82rem;margin-left:8px}.empty-msg{color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>공부 타이머</h1><p class="subtitle">과목과 목표 시간을 설정하고 집중 시간을 기록하세요.</p>
+    <div style="margin-top:20px"><span class="section-label">과목 선택</span><div class="subjects" id="subjectButtons"></div>
+      <div class="custom-subject-row"><input type="text" id="customSubjectInput" placeholder="직접 과목 입력 (예: 화학, 코딩)" maxlength="20"><button type="button" class="btn-secondary action-btn" id="setCustomSubjectBtn">과목 적용</button></div>
+    </div>
+    <span class="section-label">시간 설정</span>
+    <div class="time-setup">
+      <div class="time-field"><label for="minutesInput">분 (0~240)</label><input type="number" id="minutesInput" min="0" max="240" value="25"></div>
+      <div class="time-field"><label for="secondsInput">초 (0~59)</label><input type="number" id="secondsInput" min="0" max="59" value="0"></div>
+    </div>
+    <div class="presets"><button class="preset-btn" data-min="10" data-sec="0">10분</button><button class="preset-btn" data-min="25" data-sec="0">25분 (뽀모도로)</button><button class="preset-btn" data-min="45" data-sec="0">45분</button><button class="preset-btn" data-min="50" data-sec="0">50분</button><button class="preset-btn" data-min="60" data-sec="0">60분</button></div>
+    <div class="display-box"><div class="current-subject" id="activeSubjectLabel">수학</div><div class="timer-text" id="timerDisplay">25:00</div><div class="progress-track"><div class="progress-fill" id="progressBar"></div></div></div>
+    <div class="controls"><button class="action-btn btn-primary" id="startPauseBtn">시작</button><button class="action-btn btn-secondary" id="resetBtn">초기화</button><button class="action-btn btn-success" id="completeBtn">지금까지 공부 기록</button></div>
+  </div>
+  <div class="card"><div class="log-header"><h2>공부 기록</h2><div style="display:flex;align-items:center;gap:12px"><span class="total-badge" id="totalStudyTime">총 0분 0초</span><button class="btn-danger-outline" id="clearLogsBtn">전체 삭제</button></div></div><ul class="log-list" id="logList"></ul><p class="empty-msg" id="emptyMsg">아직 저장된 공부 기록이 없습니다.</p></div>
+</div>
+<script>
+const subjects=["국어","영어","수학","과학","사회","한국사"],key="study_timer_logs_v1";let subject="수학",total=1500,remaining=1500,interval=null,logs=JSON.parse(localStorage.getItem(key)||"[]");
+const $=id=>document.getElementById(id);
+function time(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function korean(s){return `${Math.floor(s/60)}분 ${s%60}초`}
+function renderSubjects(){const list=subjects.includes(subject)?subjects:[...subjects,subject];$("subjectButtons").innerHTML="";list.forEach(s=>{const b=document.createElement("button");b.className="subject-btn"+(s===subject?" active":"");b.textContent=s;b.onclick=()=>{subject=s;$("activeSubjectLabel").textContent=subject;renderSubjects()};$("subjectButtons").appendChild(b)});$("activeSubjectLabel").textContent=subject}
+function applyTime(){pause();let m=parseInt($("minutesInput").value)||0,s=parseInt($("secondsInput").value)||0;m=Math.min(240,Math.max(0,m));s=Math.min(59,Math.max(0,s));total=m*60+s||60;remaining=total;$("minutesInput").value=Math.floor(remaining/60);$("secondsInput").value=remaining%60;update()}
+function update(){ $("timerDisplay").textContent=time(remaining);document.title=`${time(remaining)} · ${subject} 공부 타이머`;$("progressBar").style.width=`${total?remaining/total*100:0}%` }
+function saveLog(seconds){if(seconds<=0)return;logs.unshift({id:Date.now()+Math.random(),subject,durationSec:seconds,timeStr:new Date().toTimeString().slice(0,5)});localStorage.setItem(key,JSON.stringify(logs));renderLogs()}
+function renderLogs(){let sum=0;$("logList").innerHTML="";logs.forEach(item=>{sum+=item.durationSec;const li=document.createElement("li");li.className="log-item";const left=document.createElement("div");left.innerHTML=`<strong>${item.subject}</strong> · ${korean(item.durationSec)}<span class="log-meta">${item.timeStr}</span>`;const del=document.createElement("button");del.className="btn-danger-outline";del.textContent="삭제";del.onclick=()=>{logs=logs.filter(x=>x.id!==item.id);localStorage.setItem(key,JSON.stringify(logs));renderLogs()};li.append(left,del);$("logList").appendChild(li)});$("emptyMsg").style.display=logs.length?"none":"block";$("totalStudyTime").textContent=`총 ${korean(sum)}`}
+function start(){if(interval!==null)return;if(remaining<=0)remaining=total;$("startPauseBtn").textContent="일시정지";interval=setInterval(()=>{remaining--;update();if(remaining<=0){pause();saveLog(total);remaining=total;update();alert(`${subject} 설정 시간이 완료되어 기록에 저장했어요!`)}},1000)}
+function pause(){if(interval!==null){clearInterval(interval);interval=null}$("startPauseBtn").textContent="시작"}
+$("setCustomSubjectBtn").onclick=()=>{const v=$("customSubjectInput").value.trim();if(v){subject=v;$("customSubjectInput").value="";renderSubjects()}};
+$("customSubjectInput").onkeydown=e=>{if(e.key==="Enter")$("setCustomSubjectBtn").click()};
+$("minutesInput").onchange=applyTime;$("secondsInput").onchange=applyTime;
+document.querySelectorAll(".preset-btn").forEach(b=>b.onclick=()=>{$("minutesInput").value=b.dataset.min;$("secondsInput").value=b.dataset.sec;applyTime()});
+$("startPauseBtn").onclick=()=>interval===null?start():pause();
+$("resetBtn").onclick=()=>{pause();remaining=total;update()};
+$("completeBtn").onclick=()=>{const elapsed=total-remaining;if(elapsed<=0)return alert("진행된 공부 시간이 아직 없어요. 타이머를 시작한 뒤 눌러주세요.");pause();saveLog(elapsed);remaining=total;update()};
+$("clearLogsBtn").onclick=()=>{logs=[];localStorage.setItem(key,"[]");renderLogs()};
+renderSubjects();update();renderLogs();
+</script>
+</body>
+</html>
